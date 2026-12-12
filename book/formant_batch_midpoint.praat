@@ -8,13 +8,13 @@
 # Released under the MIT License. See LICENSE for details.
 
 form Formant Batch Midpoint
-  sentence Audio_folder /audio/
-  sentence Textgrid_folder /textgrid/
+  sentence Audio_folder ../audio/
+  sentence Textgrid_folder ../textgrids/
   sentence Target_tier phones
   sentence Vowel_labels a i u e o
   real Max_formant 5500
   integer Max_formants 5
-  sentence Output_csv results/formants.csv
+  sentence Output_csv ../results/formants.csv
 endform
 
 header$ = "file,label,t_mid,dur,F1,F2,F3"

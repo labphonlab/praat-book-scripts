@@ -9,7 +9,7 @@
 
 form Latin Square Counterbalancing
   integer  Participant_number  1
-  sentence Conditions          "condition_A condition_B condition_C"
+  sentence Conditions          condition_A condition_B condition_C
   sentence Output_order        results/condition_order.txt
 endform
 

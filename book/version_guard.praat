@@ -7,7 +7,7 @@
 # Copyright (c) 2026 Takeshi Ishihara
 # Released under the MIT License. See LICENSE for details.
 
-# 例: "7.0.02"
+# 例: "7.0.03"
 ver$   = praatVersion$
 # ピリオドで区切ってmajor/minor/patchを取得
 major  = number(left$(ver$, index(ver$, ".") - 1))
@@ -15,7 +15,7 @@ rest$  = mid$(ver$, index(ver$, ".") + 1, 100)
 minor  = number(left$(rest$, index(rest$, ".") - 1))
 patch  = number(mid$(rest$, index(rest$, ".") + 1, 100))
 ver_num = major * 10000 + minor * 100 + patch
-; 例: 7.0.02 → 70002, 6.4.67 → 60467, 6.4.14 → 60414
+; 例: 7.0.03 → 70003, 7.0.02 → 70002, 6.4.67 → 60467, 6.4.14 → 60414
 
 # 6.4.14が最低要件のとき
 min_ver_num = 60414

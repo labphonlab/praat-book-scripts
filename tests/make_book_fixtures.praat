@@ -163,10 +163,11 @@ Save as text file: outdir$ + "in/vot_base.TextGrid"
 removeObject: tg, snd
 
 # --- ExperimentMFC の結果表（Praat Table形式）------------------------
-# mfc_to_r は CSV ではなく Praat の Table ファイルを読む
-mfc = Create Table with column names: "mfc", 10, "stimulus response reactionTime"
+# mfc_to_r は CSV ではなく Praat の Table ファイルを読む。Collect to Table の出力と同じく subject 列を持つ
+mfc = Create Table with column names: "mfc", 10, "subject stimulus response reactionTime"
 for i from 1 to 10
-  Set string value: i, "stimulus", "vot_" + string$(i * 10) + "ms"
+  Set string value: i, "subject", "sp01"
+  Set string value: i, "stimulus", "vot_step" + right$("0" + string$(i), 2) + "_" + string$(i * 10) + "ms"
   if i mod 2 = 0
     Set string value: i, "response", "ba"
   else

@@ -67,9 +67,6 @@ for i from 1 to n
         f3_75 = Get value at time: 3, t75, "Hertz", "Linear"
 
         ; undefinedをNAに変換して出力
-        ; undefinedをNAに変換（インライン処理）
-        ; 注: procedureはPraatバージョンにより挙動が異なるため
-        ;     ここではif-fi 形式のインライン変換を使用する
         f1_25$ = if f1_25 <> undefined then fixed$(f1_25, 1) else "NA" fi
         f2_25$ = if f2_25 <> undefined then fixed$(f2_25, 1) else "NA" fi
         f3_25$ = if f3_25 <> undefined then fixed$(f3_25, 1) else "NA" fi

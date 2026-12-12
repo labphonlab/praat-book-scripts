@@ -25,7 +25,7 @@ n = Get number of strings
 for i from 1 to n
   selectObject: "Strings wavfiles"
   filename$ = Get string: i
-  # 注: ファイル名に ".wav" が複数含まれる場合は不正確になる
+  # 末尾の ".wav" だけを取り除く
   basename$ = filename$ - ".wav"
   tgpath$   = textgrid_folder$ + basename$ + ".TextGrid"
 

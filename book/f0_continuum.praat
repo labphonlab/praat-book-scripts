@@ -8,7 +8,7 @@
 # Released under the MIT License. See LICENSE for details.
 
 form F0 Continuum Generator
-  sentence Sound_file    audio/target_word.wav
+  sentence Sound_file    stimuli/audio/target_word.wav
   # To Manipulation の pitch floor
   real     Pitch_floor   75
   # To Manipulation の pitch ceiling

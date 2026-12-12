@@ -8,11 +8,13 @@
 # Released under the MIT License. See LICENSE for details.
 
 form Stimulus Randomizer
-  sentence Stimuli         "step01 step02 step03 step04 step05 step06 step07"
+  sentence Stimuli         vot_step01_10ms vot_step02_20ms vot_step03_30ms vot_step04_40ms vot_step05_50ms vot_step06_60ms vot_step07_70ms
   integer  N_replications  5
   integer  Max_consecutive 2
   integer  Random_seed     42
   sentence Output_mfc      experiments/stimulus_list.txt
+  # 確定した提示順の記録
+  sentence Order_record    experiments/stimulus_order.csv
 endform
 
 ; 刺激リストをスペース区切りで配列に展開する
@@ -44,61 +46,63 @@ endfor
 ; 同じシードを与えれば、何度実行しても同一の並びが得られる
 random_initializeWithSeedUnsafelyButPredictably (random_seed)
 
-; Fisher-Yates シャッフルを実行する
-; Praatのforにstep句はないため、カウンタから添字を逆算する
-for k from 1 to n_trials - 1
-  i = n_trials + 1 - k
-  ; 1〜i の一様乱数（Praatの randomInteger を使用）
-  j = randomInteger(1, i)
-  ; swap
-  tmp$ = trial_stim$[i]
-  trial_stim$[i] = trial_stim$[j]
-  trial_stim$[j] = tmp$
-endfor
-
-; 連続制約のチェックと修正（最大max_consecutive連続まで許容）
-max_iter = n_trials * 10
-n_iter   = 0
-changed  = 1
-
-while changed = 1 and n_iter < max_iter
-  changed = 0
-  n_iter  = n_iter + 1
-  for i from max_consecutive + 1 to n_trials
-    all_same = 1
-    for k from 0 to max_consecutive - 1
-      if trial_stim$[i - k] <> trial_stim$[i - max_consecutive]
-        all_same = 0
-      endif
-    endfor
-    if all_same = 1
-      ; 連続が発生 → 別の位置と交換を試みる
-      for swap_j from i + 1 to n_trials
-        if trial_stim$[swap_j] <> trial_stim$[i]
-          tmp$ = trial_stim$[i]
-          trial_stim$[i] = trial_stim$[swap_j]
-          trial_stim$[swap_j] = tmp$
-          changed = 1
-          # breakの代わり
-          swap_j = n_trials
-        endif
-      endfor
-    endif
+; 制約を満たす並びが出るまで、全体をシャッフルし直す
+ok      = 0
+attempt = 0
+while ok = 0 and attempt < 1000
+  attempt = attempt + 1
+  ; Fisher-Yates シャッフル
+  ; Praatのforにstep句はないため、カウンタから添字を逆算する
+  for k from 1 to n_trials - 1
+    i = n_trials + 1 - k
+    j = randomInteger(1, i)
+    tmp$ = trial_stim$[i]
+    trial_stim$[i] = trial_stim$[j]
+    trial_stim$[j] = tmp$
   endfor
+
+  ; 並び全体の連続回数を調べる
+  ok      = 1
+  run     = 1
+  longest = 1
+  for i from 2 to n_trials
+    if trial_stim$[i] = trial_stim$[i - 1]
+      run = run + 1
+    else
+      run = 1
+    endif
+    longest = max(longest, run)
+  endfor
+  if longest > max_consecutive
+    ok = 0
+  endif
 endwhile
 
-if n_iter >= max_iter
-  appendInfoLine: "警告: 連続制約の完全な解消ができませんでした。刺激数・反復数・制約を調整してください。"
+; 制約を満たせないときは、何も書き出さずに止める
+if ok = 0
+  exitScript: "連続の制約を満たす並びができない。刺激数・反復数・制約を見直すこと"
 endif
 
-; ExperimentMFCの刺激リスト部分を出力する（設定ファイルの断片）
-writeFileLine: output_mfc$, "; 自動生成の刺激リスト（randomize_stimuli.praat）"
-appendFileLine: output_mfc$, "; 生成日時: ", date$()
-appendFileLine: output_mfc$, ""
-appendFileLine: output_mfc$, "numberOfDifferentStimuli = ", n_trials
-
-for i from 1 to n_trials
-  appendFileLine: output_mfc$, "  """, trial_stim$[i], """ """""
+for s from 1 to n_stim
+  n_found = 0
+  for i from 1 to n_trials
+    if trial_stim$[i] = stim$[s]
+      n_found = n_found + 1
+    endif
+  endfor
+  if n_found <> n_replications
+    exitScript: "提示回数が合わない: ", stim$[s], " = ", n_found
+  endif
+  appendInfoLine: stim$[s], ": ", n_found, " 回"
 endfor
 
-appendInfoLine: "ランダム化完了: ", n_trials, " 試行 → ", output_mfc$
+; ExperimentMFCの刺激リスト部分（設定ファイルの断片）と、提示順の記録を書き出す
+writeFileLine: output_mfc$, "numberOfDifferentStimuli = ", n_trials
+writeFileLine: order_record$, "position,stimulus,seed"
+for i from 1 to n_trials
+  appendFileLine: output_mfc$, "  """, trial_stim$[i], """ """""
+  appendFileLine: order_record$, i, ",", trial_stim$[i], ",", random_seed
+endfor
+
+appendInfoLine: "ランダム化完了: ", n_trials, " 試行（同一刺激の連続は最大 ", longest, " 回）"
+appendInfoLine: "→ ", output_mfc$, " / ", order_record$

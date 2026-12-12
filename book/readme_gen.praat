@@ -9,10 +9,11 @@
 
 form README Generator
   sentence Project_name   vot_categorical_perception
-  sentence Praat_version  7.0.02
+  ; 自分が実際に分析に使った版を書く
+  sentence Praat_version  7.0.03
   sentence Investigator   [研究者名]
   sentence Irb_approval   [承認番号]
-  sentence Project_dir    experiment_project/
+  sentence Project_dir    ./
 endform
 
 readme_file$ = project_dir$ + "README.txt"

@@ -36,7 +36,7 @@ for i from 1 to n
     snd = Read from file: audio_folder$ + filename$
     selectObject: snd
     pit = To Pitch (filtered autocorrelation): 0, floor, top, 15, "no",
-      ... silence_threshold, voicing_threshold, 0.055, 0.35, 0.14, 0.03
+      ... 0.03, silence_threshold, voicing_threshold, 0.055, 0.35, 0.14
 
     tg = Read from file: tgpath$
     selectObject: tg
@@ -88,18 +88,12 @@ appendInfoLine: "完了: ", n, " ファイルを処理 → ", output_csv$
 procedure voiced_fraction: .pitch, .t1, .t2
   selectObject: .pitch
   .n_all = Get number of frames
-  if .t1 = 0 and .t2 = 0
-    .from = Get time from frame number: 1
-    .to   = Get time from frame number: .n_all
-  else
-    .from = .t1
-    .to   = .t2
-  endif
   .n_voiced = 0
   .n_total  = 0
   for .k from 1 to .n_all
     .t = Get time from frame number: .k
-    if .t >= .from and .t <= .to
+    # 0, 0 は全フレーム。区間指定は半開区間 [.t1, .t2) で数える
+    if (.t1 = 0 and .t2 = 0) or (.t >= .t1 and .t < .t2)
       .n_total = .n_total + 1
       .f = Get value in frame: .k, "Hertz"
       if .f <> undefined

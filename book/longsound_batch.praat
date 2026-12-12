@@ -32,7 +32,7 @@ for i from 1 to n_int
   segment = Extract part: xmin, xmax, "no"
 
   ; --- ここに音響処理を書く ---
-  To Pitch: 0, 75, 300
+  To Pitch (filtered autocorrelation): 0, 50, 800, 15, "no", 0.03, 0.09, 0.50, 0.055, 0.35, 0.14
   pit = selected("Pitch")
   f0  = Get mean: 0, 0, "Hertz"
   f0$ = if f0 <> undefined then fixed$(f0, 2) else "NA" fi

@@ -1,5 +1,9 @@
 # Praatで学ぶ音声研究の方法 — 公開スクリプト集
 
+**第2版の付属教材**は [固定版 v2.0.0](https://github.com/labphonlab/praat-book-scripts/releases/tag/v2.0.0) から取得できます。
+実習データZIPは本書の付録AにあるURLを使ってください。
+[第1版の固定版](https://github.com/labphonlab/praat-book-scripts/releases/tag/v1.0.5) も利用できます。
+
 [![Validate public package](https://github.com/labphonlab/praat-book-scripts/actions/workflows/validate.yml/badge.svg)](https://github.com/labphonlab/praat-book-scripts/actions/workflows/validate.yml)
 [![Release](https://img.shields.io/github/v/release/labphonlab/praat-book-scripts)](https://github.com/labphonlab/praat-book-scripts/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)

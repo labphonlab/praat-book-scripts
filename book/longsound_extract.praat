@@ -14,8 +14,9 @@ selectObject: longSound
 segment = Extract part: 30.0, 60.0, "no"
 
 # 通常のSoundとして処理（例：F0抽出）
+# 本書の標準はfiltered autocorrelation法（第2章2.2節）。引数は常に明示する
 selectObject: segment
-To Pitch: 0.0, 75, 300
+To Pitch (filtered autocorrelation): 0, 50, 800, 15, "no", 0.03, 0.09, 0.50, 0.055, 0.35, 0.14
 pit = selected("Pitch")
 f0_mean = Get mean: 0, 0, "Hertz"
 appendInfoLine: "F0平均: ", f0_mean, " Hz"

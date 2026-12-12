@@ -10,7 +10,8 @@
 form Create Research Project
   sentence Project_name   vot_perception_study
   sentence Project_dir    /Users/username/research/
-  sentence Praat_version  7.0.02
+  ; 自分が実際に分析に使った版を書く
+  sentence Praat_version  7.0.03
   sentence Investigator   [研究者名]
 endform
 

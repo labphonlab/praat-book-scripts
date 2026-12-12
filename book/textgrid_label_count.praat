@@ -8,9 +8,9 @@
 # Released under the MIT License. See LICENSE for details.
 
 form TextGrid Label Count
-  sentence Textgrid_folder /textgrid/
+  sentence Textgrid_folder ../textgrids/
   sentence Target_tier phones
-  sentence Output_csv results/label_counts.csv
+  sentence Output_csv ../results/label_counts.csv
 endform
 
 # ラベルと出現回数を格納する連想配列を模倣

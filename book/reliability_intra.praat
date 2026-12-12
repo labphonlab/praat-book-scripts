@@ -29,6 +29,8 @@ if numeric_data = 1
   ; （nで割ると欠損ペアを分母に含めてしまい値が歪む）
   sum_t1  = 0
   sum_t2  = 0
+  sum_abs_diff = 0
+  max_abs_diff = 0
   n_valid = 0
   for i from 1 to n
     selectObject: table
@@ -37,6 +39,9 @@ if numeric_data = 1
     if v1 <> undefined and v2 <> undefined
       sum_t1  = sum_t1 + v1
       sum_t2  = sum_t2 + v2
+      abs_diff = abs(v2 - v1)
+      sum_abs_diff = sum_abs_diff + abs_diff
+      max_abs_diff = max(max_abs_diff, abs_diff)
       n_valid = n_valid + 1
     endif
   endfor
@@ -117,6 +122,9 @@ if numeric_data = 1
     appendFileLine: output_log$, "MS_time:     ", fixed$(ms_time, 4)
     appendFileLine: output_log$, "ICC (consistency):        ", icc_str$
     appendFileLine: output_log$, "ICC (absolute agreement): ", icc_abs_str$
+    appendFileLine: output_log$, "Mean difference (T2−T1, input unit): ", fixed$(mean_t2 - mean_t1, 4)
+    appendFileLine: output_log$, "Mean absolute difference (input unit): ", fixed$(sum_abs_diff / n_valid, 4)
+    appendFileLine: output_log$, "Maximum absolute difference (input unit): ", fixed$(max_abs_diff, 4)
     appendFileLine: output_log$, ""
     appendFileLine: output_log$, "intra-rater/test-retestではabsolute agreementをデフォルトとして"
     appendFileLine: output_log$, "報告することを推奨する（Koo & Li, 2016）。consistencyは、測定者間の"

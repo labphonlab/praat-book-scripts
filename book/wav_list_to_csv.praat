@@ -8,8 +8,8 @@
 # Released under the MIT License. See LICENSE for details.
 
 form WAV List to CSV
-  sentence Input_folder /audio/
-  sentence Output_csv results/wav_list.csv
+  sentence Input_folder ../audio/
+  sentence Output_csv ../results/wav_list.csv
 endform
 
 Create Strings as file list: "files", input_folder$ + "*.wav"

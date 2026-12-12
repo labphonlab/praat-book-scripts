@@ -14,7 +14,7 @@ form Disfluency Frequency Count
 endform
 
 writeFileLine: output_csv$,
-  ... "file,total_dur,n_words,n_FP,n_sil,n_rep,n_rpt,n_breath,",
+  ... "file,total_dur,n_units,n_FP,n_sil,n_rep,n_rpt,n_breath,",
   ... "FP_rate,sil_rate,total_disfluency_rate"
 
 Create Strings as file list: "tgfiles", textgrid_folder$ + "*.TextGrid"
@@ -30,7 +30,7 @@ for i from 1 to n_files
   total_dur = Get total duration
   n_int     = Get number of intervals: tier
 
-  n_words  = 0
+  n_units  = 0
   n_FP     = 0
   n_sil    = 0
   n_rep    = 0
@@ -51,11 +51,11 @@ for i from 1 to n_files
     elsif label$ = "<breath>"
       n_breath = n_breath + 1
     elsif label$ <> ""
-      n_words = n_words + 1
+      n_units = n_units + 1
     endif
   endfor
 
-  total_tokens = n_words + n_FP + n_sil + n_rep + n_rpt + n_breath
+  total_tokens = n_units + n_FP + n_sil + n_rep + n_rpt + n_breath
 
   if total_tokens > 0
     fp_rate  = n_FP  / total_tokens
@@ -71,7 +71,7 @@ for i from 1 to n_files
   endif
 
   appendFileLine: output_csv$,
-    ... basename$, ",", fixed$(total_dur, 3), ",", n_words, ",",
+    ... basename$, ",", fixed$(total_dur, 3), ",", n_units, ",",
     ... n_FP, ",", n_sil, ",", n_rep, ",", n_rpt, ",", n_breath, ",",
     ... fp_rate$, ",", sil_rate$, ",", dis_rate$
 

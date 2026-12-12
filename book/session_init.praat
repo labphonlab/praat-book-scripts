@@ -12,7 +12,8 @@ form Session Initialization
   integer  Session_number   1
   sentence Condition        condition_A
   sentence Experimenter     researcher_name
-  sentence Project_dir      experiment_project/
+  sentence Order_record     experiments/stimulus_order.csv
+  sentence Project_dir      ./
 endform
 
 ; 参加者フォルダを作る（既にあれば何もしない。createFolderは親フォルダを作らないので1階層ずつ作る）
@@ -28,6 +29,7 @@ appendFileLine: session_file$, "session_number:   ", session_number
 appendFileLine: session_file$, "condition:        ", condition$
 appendFileLine: session_file$, "experimenter:     ", experimenter$
 appendFileLine: session_file$, "date_time:        ", date$()
+appendFileLine: session_file$, "order_record:     ", order_record$
 appendFileLine: session_file$, "status:           started"
 appendFileLine: session_file$, ""
 appendFileLine: session_file$, "=== Checklist ==="

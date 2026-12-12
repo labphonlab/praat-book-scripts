@@ -9,7 +9,6 @@
 
 form MFC to R Converter
   sentence Input_table     sessions/sp01_session01.Table
-  sentence Participant_id  sp01
   integer  Session_number  1
   sentence Condition       condition_A
   # 反応時間の下限閾値（ms）
@@ -22,57 +21,81 @@ endform
 table = Read from file: input_table$
 selectObject: table
 n_rows = Get number of rows
+column = Get column index: "reactionTime"
+if column = 0
+  exitScript: "reactionTime列がない。出力ファイルの列名を確認すること"
+endif
 
+; RTの起点を確認するため、採取時のMFC設定と一緒に保存する
+writeFileLine: output_csv$ + ".timing.txt", "rt_origin=check_blankWhilePlaying_in_source_MFC; reactionTime=s; rt_ms=ms"
 writeFileLine: output_csv$,
-  ... "participant,session,condition,trial,stimulus,vot_ms,response,",
-  ... "rt_ms,rt_flag,responded_pa"
+  ... "subject,session,condition,trial,stimulus,vot_ms,response,reactionTime,",
+  ... "response_valid,responded_pa,rt_ms,rt_valid"
 
-n_valid   = 0
-n_invalid = 0
+n_resp_valid = 0
+n_rt_valid   = 0
+subject_prev$ = ""
 
 for i from 1 to n_rows
   selectObject: table
-  stimulus$     = Get value: i, "stimulus"
-  response$     = Get value: i, "response"
-  rt_raw$       = Get value: i, "reactionTime"
-  rt_s          = number(rt_raw$)
-  rt_ms         = if rt_s <> undefined then rt_s * 1000 else undefined fi
+  subject$  = Get value: i, "subject"
+  stimulus$ = Get value: i, "stimulus"
+  response$ = Get value: i, "response"
+  rt_raw$   = Get value: i, "reactionTime"
 
-  ; 刺激ファイル名からVOT値（数字+ms）を抽出する
+  if subject$ <> subject_prev$
+    trial = 0
+    subject_prev$ = subject$
+  endif
+  trial = trial + 1
+
   ; ファイル名形式: vot_step01_10ms → 10を抽出
   # 最後の _ の次の位置
   vot_pos = rindex(stimulus$, "_") + 1
   vot_end = index(stimulus$, "ms") - 1
-  if vot_pos > 0 and vot_end >= vot_pos
+  vot_str$ = "NA"
+  if vot_pos > 1 and vot_end >= vot_pos
     vot_str$ = mid$(stimulus$, vot_pos, vot_end - vot_pos + 1)
-    vot_ms_v = number(vot_str$)
-  else
-    vot_ms_v = undefined
   endif
 
-  vot_str$    = if vot_ms_v <> undefined then string$(round(vot_ms_v)) else "NA" fi
-  rt_str$     = if rt_ms    <> undefined then fixed$(rt_ms, 0)  else "NA" fi
-  responded_pa = if response$ = "pa" then 1 else 0 fi
-
-  ; 反応時間フラグの設定
-  if rt_ms = undefined
-    rt_flag$ = "missing"
-    n_invalid = n_invalid + 1
-  elsif rt_ms < rt_min_ms or rt_ms > rt_max_ms
-    rt_flag$ = "outlier"
-    n_invalid = n_invalid + 1
+  ; 有効な応答は設定ファイルの category（"ba"・"pa"）だけ
+  ; 空欄（保存したTableでは ?）や未知のラベルは NA にする
+  response_valid = 1
+  if response$ = "pa"
+    responded_pa$ = "1"
+  elsif response$ = "ba"
+    responded_pa$ = "0"
   else
-    rt_flag$ = "valid"
-    n_valid   = n_valid + 1
+    responded_pa$ = "NA"
+    response_valid = 0
   endif
+
+  ; reactionTime は秒。0 は記録なし（無回答の試行）なので欠測にする
+  rt_s     = number(rt_raw$)
+  rt_str$  = "NA"
+  rt_valid = 0
+  if rt_s <> undefined
+    if rt_s <> 0
+      rt_ms   = rt_s * 1000
+      rt_str$ = fixed$(rt_ms, 3)
+      if rt_ms >= rt_min_ms and rt_ms <= rt_max_ms
+        rt_valid = 1
+      endif
+    endif
+  endif
+
+  n_resp_valid = n_resp_valid + response_valid
+  n_rt_valid   = n_rt_valid + rt_valid
 
   appendFileLine: output_csv$,
-    ... participant_id$, ",", session_number, ",", condition$, ",",
-    ... i, ",", stimulus$, ",", vot_str$, ",", response$, ",",
-    ... rt_str$, ",", rt_flag$, ",", responded_pa
+    ... subject$, ",", session_number, ",", condition$, ",",
+    ... trial, ",", stimulus$, ",", vot_str$, ",", response$, ",",
+    ... rt_raw$, ",", response_valid, ",", responded_pa$, ",",
+    ... rt_str$, ",", rt_valid
 endfor
 
 removeObject: table
-appendInfoLine: "=== 前処理完了 ==="
-appendInfoLine: "有効試行: ", n_valid, " / 無効試行（outlier+missing）: ", n_invalid
+appendInfoLine: "=== 前処理完了: ", n_rows, " 試行 ==="
+appendInfoLine: "応答が有効: ", n_resp_valid, " / 無効: ", n_rows - n_resp_valid
+appendInfoLine: "反応時間が有効: ", n_rt_valid, " / 無効: ", n_rows - n_rt_valid
 appendInfoLine: "出力 → ", output_csv$

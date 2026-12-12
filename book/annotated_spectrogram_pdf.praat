@@ -8,9 +8,9 @@
 # Released under the MIT License. See LICENSE for details.
 
 form Annotated Spectrogram Batch
-  sentence Audio_folder /audio/
-  sentence Textgrid_folder /textgrid/
-  sentence Output_folder results/figures/
+  sentence Audio_folder ../audio/
+  sentence Textgrid_folder ../textgrids/
+  sentence Output_folder ../figures/
   real Window_length 0.005
   real Dynamic_range 60
 endform

@@ -8,10 +8,10 @@
 # Released under the MIT License. See LICENSE for details.
 
 form F0 Batch Statistics
-  sentence Audio_folder /audio/
-  real Pitch_floor 75
-  real Pitch_ceiling 300
-  sentence Output_csv results/f0_stats.csv
+  sentence Audio_folder ../audio/
+  real Pitch_floor 50
+  real Pitch_top 800
+  sentence Output_csv ../results/f0_stats.csv
 endform
 
 header$ = "filename,f0_mean,f0_sd,f0_min,f0_max,voiced_fraction"
@@ -25,7 +25,7 @@ for i from 1 to n
   filename$ = Get string: i
   Read from file: audio_folder$ + filename$
   snd = selected("Sound")
-  To Pitch: 0, pitch_floor, pitch_ceiling
+  To Pitch (filtered autocorrelation): 0, pitch_floor, pitch_top, 15, "no", 0.03, 0.09, 0.50, 0.055, 0.35, 0.14
   pit = selected("Pitch")
 
   mean_f0 = Get mean: 0, 0, "Hertz"

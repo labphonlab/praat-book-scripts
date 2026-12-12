@@ -26,14 +26,3 @@ procedure safeRead: .path$
     appendInfoLine: "スキップ（ファイルなし）: ", .path$
   endif
 endproc
-
-; ===== 使用例 =====
-@safeRead: "audio/sp01_a.wav"
-if safeRead.obj <> 0
-  snd = safeRead.obj
-  selectObject: snd
-  dur = Get total duration
-  @toStr: dur, 3
-  appendInfoLine: "持続時間: ", toStr.s$, " s"
-  removeObject: snd
-endif
